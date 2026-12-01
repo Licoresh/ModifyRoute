@@ -76,6 +76,18 @@ export async function createModifyRouteApp(
     })
   );
 
+  // Keep multi-instance Vercel serverless functions consistent with Supabase Postgres
+  app.use("/api/*", async (c, next) => {
+    await store.syncFromPostgres(true);
+    await next();
+    c.header("Cache-Control", "no-store, no-cache, must-revalidate");
+  });
+
+  app.use("/v1/*", async (_c, next) => {
+    await store.syncFromPostgres(false, 15_000);
+    await next();
+  });
+
   // Mount OpenAI-compatible v1 API + Management API
   app.route("/v1", createV1Routes({ store, engine, sessionSecret: config.sessionSecret }));
   app.route(

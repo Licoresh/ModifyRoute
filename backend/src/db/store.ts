@@ -53,6 +53,8 @@ export class GatewayStore {
   private filePath: string | null = null;
   private saveTimer: ReturnType<typeof setTimeout> | null = null;
   private readonly maxInMemoryLogs = 1000;
+  private lastSyncMs = 0;
+  private syncInFlight: Promise<void> | null = null;
 
   constructor(private config: AppConfig) {}
 
@@ -113,6 +115,24 @@ export class GatewayStore {
 
   getStorageMode(): "postgres" | "local-json" {
     return this.pool ? "postgres" : "local-json";
+  }
+
+  /**
+   * Keep multi-instance serverless containers (Vercel) 100% consistent with Supabase PostgreSQL.
+   * - Management routes call syncFromPostgres(true) so every add/edit/delete is immediately visible across all instances.
+   * - Hot-path /v1 routes call syncFromPostgres(false, 15_000) so bursts stay in-memory with zero DB latency.
+   */
+  async syncFromPostgres(force = false, maxAgeMs = 5_000): Promise<void> {
+    if (!this.pool) return;
+    if (!force && Date.now() - this.lastSyncMs < maxAgeMs) return;
+    if (this.syncInFlight) {
+      await this.syncInFlight;
+      return;
+    }
+    this.syncInFlight = this.loadFromPostgres().finally(() => {
+      this.syncInFlight = null;
+    });
+    await this.syncInFlight;
   }
 
   // ── Hot-Path In-Memory Reads (O(1) / zero I/O) ────────────────────────────
@@ -493,6 +513,12 @@ export class GatewayStore {
       this.pool.query("SELECT value FROM mr_settings WHERE key = 'gateway'"),
     ]);
 
+    this.users.clear();
+    this.providers.clear();
+    this.models.clear();
+    this.apiKeys.clear();
+    this.apiKeyByHash.clear();
+
     for (const r of usersRes.rows) {
       this.users.set(r.id, {
         id: r.id, username: r.username, displayName: r.display_name,
@@ -545,5 +571,6 @@ export class GatewayStore {
     if (setRes.rows[0]?.value) {
       this.settings = { ...DEFAULT_SETTINGS, ...setRes.rows[0].value };
     }
+    this.lastSyncMs = Date.now();
   }
 }
