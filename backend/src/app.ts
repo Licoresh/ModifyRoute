@@ -123,3 +123,30 @@ export async function createModifyRouteApp(
 
   return { app, store, engine, config };
 }
+
+// Default Hono export for Vercel (`framework: "hono"` auto-detects src/app.ts -> /var/task/app.js)
+let sharedRuntimePromise: ReturnType<typeof createModifyRouteApp> | null = null;
+
+function getSharedRuntime() {
+  if (!sharedRuntimePromise) {
+    sharedRuntimePromise = createModifyRouteApp().catch((err) => {
+      sharedRuntimePromise = null;
+      throw err;
+    });
+  }
+  return sharedRuntimePromise;
+}
+
+const defaultApp = new Hono();
+defaultApp.all("*", async (c) => {
+  try {
+    const { app: coreApp } = await getSharedRuntime();
+    return await coreApp.fetch(c.req.raw);
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : String(err);
+    console.error("[ModifyRoute Vercel] Runtime error:", msg);
+    return c.json({ error: `Gateway initialization failed: ${msg}` }, 500);
+  }
+});
+
+export default defaultApp;
