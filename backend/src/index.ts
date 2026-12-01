@@ -1,49 +1,34 @@
-import fs from "node:fs";
-import path from "node:path";
-import { fileURLToPath } from "node:url";
-import { serve } from "@hono/node-server";
+import { Hono } from "hono";
 import { createModifyRouteApp } from "./app.js";
 
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
+let runtimePromise: ReturnType<typeof createModifyRouteApp> | null = null;
 
-function resolveFrontendDist(): string | undefined {
-  const candidates = [
-    process.env.STATIC_DIR,
-    path.resolve(__dirname, "../../frontend/dist"),
-    path.resolve(process.cwd(), "frontend/dist"),
-  ].filter(Boolean) as string[];
-  return candidates.find((p) => fs.existsSync(path.join(p, "index.html")));
+function getRuntime() {
+  if (!runtimePromise) {
+    runtimePromise = createModifyRouteApp().catch((err) => {
+      runtimePromise = null;
+      throw err;
+    });
+  }
+  return runtimePromise;
 }
 
-async function main() {
-  const t0 = performance.now();
-  const staticDir = resolveFrontendDist();
-  const { app, store, config } = await createModifyRouteApp(undefined, staticDir);
+/**
+ * Standard Hono default export for Vercel (`framework: "hono"`).
+ * Lazily initializes the PostgreSQL-backed GatewayStore once per warm instance
+ * and delegates all /api/* and /v1/* requests (including SSE streaming).
+ */
+const app = new Hono();
 
-  const server = serve(
-    {
-      fetch: app.fetch,
-      hostname: config.host,
-      port: config.port,
-    },
-    (info) => {
-      const bootMs = Math.round(performance.now() - t0);
-      console.log(
-        `[ModifyRoute] Ready in ${bootMs}ms on http://${info.address}:${info.port} (storage: ${store.getStorageMode()}, static: ${staticDir ? "enabled" : "dev"})`
-      );
-    }
-  );
-
-  const shutdown = async () => {
-    server.close();
-    await store.close();
-    process.exit(0);
-  };
-  process.on("SIGINT", shutdown);
-  process.on("SIGTERM", shutdown);
-}
-
-main().catch((err) => {
-  console.error("[ModifyRoute] Fatal startup error:", err);
-  process.exit(1);
+app.all("*", async (c) => {
+  try {
+    const { app: coreApp } = await getRuntime();
+    return await coreApp.fetch(c.req.raw);
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : String(err);
+    console.error("[ModifyRoute Vercel] Runtime error:", msg);
+    return c.json({ error: `Gateway initialization failed: ${msg}` }, 500);
+  }
 });
+
+export default app;
