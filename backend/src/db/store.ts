@@ -1,7 +1,8 @@
 import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
-import { Pool } from "pg";
+import pg from "pg";
+const { Pool } = pg;
 import type {
   ApiKeyRecord,
   GatewaySettings,
@@ -48,7 +49,7 @@ export class GatewayStore {
   private logs: RequestLog[] = [];
   private settings: GatewaySettings = { ...DEFAULT_SETTINGS };
 
-  private pool: Pool | null = null;
+  private pool: InstanceType<typeof Pool> | null = null;
   private filePath: string | null = null;
   private saveTimer: ReturnType<typeof setTimeout> | null = null;
   private readonly maxInMemoryLogs = 1000;

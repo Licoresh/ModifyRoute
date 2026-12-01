@@ -1,14 +1,5 @@
-import { Agent, fetch as undiciFetch, type Dispatcher } from "undici";
 import { PROVIDER_PRESETS } from "../config/presets.js";
 import type { ChatCompletionRequest, ChatMessage, Provider } from "../types/index.js";
-
-/** Shared persistent HTTP/1.1 keep-alive connection pool across all upstream providers. */
-const sharedAgent = new Agent({
-  keepAliveTimeout: 60_000,
-  keepAliveMaxTimeout: 120_000,
-  connections: 32,
-  pipelining: 1,
-});
 
 export interface UpstreamQuotaHints {
   remainingRequests: number | null;
@@ -134,12 +125,11 @@ async function invokeOpenAICompatible(params: {
   const timer = setTimeout(() => controller.abort(), timeoutMs);
 
   try {
-    const res = await undiciFetch(url, {
+    const res = await fetch(url, {
       method: "POST",
       headers,
       body: JSON.stringify(payload),
       signal: controller.signal,
-      dispatcher: sharedAgent as unknown as Dispatcher,
     });
     const ttfbMs = Math.round(performance.now() - t0);
     const quotaHints = extractQuotaHints(res.headers as unknown as Headers);
@@ -243,7 +233,7 @@ async function invokeAnthropic(params: {
   const timer = setTimeout(() => controller.abort(), timeoutMs);
 
   try {
-    const res = await undiciFetch(url, {
+    const res = await fetch(url, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -252,7 +242,6 @@ async function invokeAnthropic(params: {
       },
       body: JSON.stringify(body),
       signal: controller.signal,
-      dispatcher: sharedAgent as unknown as Dispatcher,
     });
     const ttfbMs = Math.round(performance.now() - t0);
     const quotaHints = extractQuotaHints(res.headers as unknown as Headers);
@@ -407,7 +396,7 @@ async function invokeGemini(params: {
   const timer = setTimeout(() => controller.abort(), timeoutMs);
 
   try {
-    const res = await undiciFetch(url, {
+    const res = await fetch(url, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -415,7 +404,6 @@ async function invokeGemini(params: {
       },
       body: JSON.stringify(body),
       signal: controller.signal,
-      dispatcher: sharedAgent as unknown as Dispatcher,
     });
     const ttfbMs = Math.round(performance.now() - t0);
     const quotaHints = extractQuotaHints(res.headers as unknown as Headers);
@@ -538,11 +526,10 @@ export async function testAndDiscoverProvider(
       headers["Authorization"] = `Bearer ${apiKey}`;
     }
 
-    const res = await undiciFetch(url, {
+    const res = await fetch(url, {
       method: "GET",
       headers,
       signal: controller.signal,
-      dispatcher: sharedAgent as unknown as Dispatcher,
     });
     const latencyMs = Math.round(performance.now() - t0);
     if (!res.ok) {
