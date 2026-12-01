@@ -4,7 +4,7 @@ import { api, type PublicUser } from "../lib/api";
 import { Button, Card, inputClass } from "../components/ui";
 
 export function LoginPage({ onSuccess }: { onSuccess: (user: PublicUser) => void }) {
-  const [username, setUsername] = useState("admin");
+  const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
@@ -54,7 +54,7 @@ export function LoginPage({ onSuccess }: { onSuccess: (user: PublicUser) => void
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
                 className={`${inputClass} pl-9`}
-                placeholder="admin or member"
+                placeholder="Enter username"
               />
             </div>
           </div>
@@ -89,8 +89,7 @@ export function LoginPage({ onSuccess }: { onSuccess: (user: PublicUser) => void
         </form>
 
         <p className="mt-5 text-center text-xs text-[var(--mr-ink-muted)]">
-          Personal 2-user gateway · Default local accounts: <code className="font-mono-code">admin</code> /{" "}
-          <code className="font-mono-code">member</code>
+          Personal AI API Gateway · Authorized users only
         </p>
       </Card>
     </div>
