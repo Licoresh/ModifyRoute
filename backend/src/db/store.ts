@@ -57,13 +57,17 @@ export class GatewayStore {
 
   async init(): Promise<void> {
     if (this.config.databaseUrl) {
+      const isLocal =
+        this.config.databaseUrl.includes("localhost") ||
+        this.config.databaseUrl.includes("127.0.0.1");
+      // Strip sslmode query param so node-postgres uses our explicit SSL config cleanly with Supabase pooler
+      const cleanConnStr = this.config.databaseUrl.replace(/([?&])sslmode=[^&]*&?/i, "$1").replace(/[?&]$/, "");
       this.pool = new Pool({
-        connectionString: this.config.databaseUrl,
+        connectionString: cleanConnStr,
         max: 5,
+        connectionTimeoutMillis: 8_000,
         idleTimeoutMillis: 30_000,
-        ssl: this.config.databaseUrl.includes("localhost") || this.config.databaseUrl.includes("127.0.0.1")
-          ? undefined
-          : { rejectUnauthorized: false },
+        ssl: isLocal ? undefined : { rejectUnauthorized: false },
       });
       await this.loadFromPostgres();
     } else {

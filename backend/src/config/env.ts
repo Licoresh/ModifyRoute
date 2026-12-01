@@ -36,7 +36,9 @@ export function getConfig(overrides?: Partial<AppConfig>): AppConfig {
     sessionSecret: process.env.SESSION_SECRET || defaultSecret,
     encryptionKey: process.env.ENCRYPTION_KEY || defaultSecret,
     databaseUrl: process.env.DATABASE_URL?.trim() || null,
-    dataDir: process.env.DATA_DIR || path.resolve(process.cwd(), "data"),
+    dataDir:
+      process.env.DATA_DIR ||
+      (process.env.VERCEL === "1" ? "/tmp/modifyroute-data" : path.resolve(process.cwd(), "data")),
     adminUsername: process.env.ADMIN_USERNAME || "admin",
     adminPassword: process.env.ADMIN_PASSWORD || "admin1234",
     memberUsername: process.env.MEMBER_USERNAME || "member",

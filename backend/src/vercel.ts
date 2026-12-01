@@ -5,7 +5,10 @@ let runtimePromise: ReturnType<typeof createModifyRouteApp> | null = null;
 
 function getRuntime() {
   if (!runtimePromise) {
-    runtimePromise = createModifyRouteApp();
+    runtimePromise = createModifyRouteApp().catch((err) => {
+      runtimePromise = null;
+      throw err;
+    });
   }
   return runtimePromise;
 }
@@ -18,8 +21,19 @@ function getRuntime() {
 const app = new Hono();
 
 app.all("*", async (c) => {
-  const { app: coreApp } = await getRuntime();
-  return coreApp.fetch(c.req.raw);
+  try {
+    const { app: coreApp } = await getRuntime();
+    return await coreApp.fetch(c.req.raw);
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : String(err);
+    console.error("[ModifyRoute Vercel] Runtime error:", msg);
+    return c.json(
+      {
+        error: `Gateway initialization failed: ${msg}`,
+      },
+      500
+    );
+  }
 });
 
 export default app;
