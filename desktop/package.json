@@ -1,0 +1,60 @@
+{
+  "name": "@modifyroute/desktop",
+  "version": "1.0.0",
+  "private": true,
+  "description": "ModifyRoute Desktop Application (Electron)",
+  "main": "main.cjs",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win portable --x64",
+    "dist:dir": "electron-builder --win --dir --x64"
+  },
+  "devDependencies": {
+    "electron": "^35.2.1",
+    "electron-builder": "^26.0.12"
+  },
+  "build": {
+    "appId": "app.modifyroute.desktop",
+    "productName": "ModifyRoute",
+    "directories": {
+      "output": "dist-electron"
+    },
+    "files": [
+      "main.cjs",
+      "preload.cjs"
+    ],
+    "extraResources": [
+      {
+        "from": "../backend/dist",
+        "to": "backend/dist"
+      },
+      {
+        "from": "../frontend/dist",
+        "to": "frontend/dist"
+      },
+      {
+        "from": "../node_modules",
+        "to": "node_modules",
+        "filter": [
+          "hono/**",
+          "@hono/**",
+          "undici/**",
+          "zod/**",
+          "pg/**",
+          "pg-*/**",
+          "postgres-*/**",
+          "split2/**",
+          "xtend/**"
+        ]
+      }
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "portable",
+          "arch": ["x64"]
+        }
+      ]
+    }
+  }
+}

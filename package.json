@@ -1,0 +1,25 @@
+{
+  "name": "modifyroute",
+  "version": "1.0.0",
+  "type": "module",
+  "private": true,
+  "description": "ModifyRoute — One Gateway. Multiple AI Providers. Smarter Routing. Fast, simplified personal AI API gateway.",
+  "license": "MIT",
+  "workspaces": [
+    "backend",
+    "frontend"
+  ],
+  "scripts": {
+    "dev": "npm run dev --workspace=backend",
+    "dev:frontend": "npm run dev --workspace=frontend",
+    "build": "npm run build --workspace=frontend && npm run build --workspace=backend",
+    "start": "npm run start --workspace=backend",
+    "test": "npm run test --workspace=backend",
+    "bench": "node scripts/benchmark.mjs",
+    "desktop": "npm --prefix desktop start",
+    "desktop:build": "npm run build && npm --prefix desktop run dist"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

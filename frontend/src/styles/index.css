@@ -1,0 +1,154 @@
+@import "tailwindcss";
+
+/*
+ * ModifyRoute Design System (Track B — Independent Implementation)
+ * Preserves the recognizable warm editorial visual language of OmniRoute:
+ *   - Editions palette (default): warm stone canvas + copper accent
+ *   - Classic palette (optional): crisp off-white canvas + electric lime accent
+ *   - Flat architectural 1px hairlines, pill primary CTAs, deep-charcoal active nav
+ */
+
+:root,
+[data-palette="editions"] {
+  color-scheme: light;
+  --mr-bg: #f3f1e9;
+  --mr-surface: #faf9f4;
+  --mr-surface-subtle: #eae8df;
+  --mr-surface-muted: #e3e1d7;
+  --mr-ink: #20211c;
+  --mr-ink-muted: #626459;
+  --mr-accent: #e5ac82;
+  --mr-accent-hover: #edb78b;
+  --mr-accent-fg: #241b15;
+  --mr-accent-ink: #99562f;
+  --mr-accent-subtle: rgba(229, 172, 130, 0.16);
+  --mr-sidebar-active-bg: #20211c;
+  --mr-sidebar-active-fg: #f2f0e8;
+  --mr-border: rgba(32, 33, 28, 0.13);
+  --mr-border-strong: rgba(32, 33, 28, 0.26);
+  --mr-success: #3c735b;
+  --mr-success-bg: #e4ece3;
+  --mr-warning: #8a591c;
+  --mr-warning-bg: #f3e6cf;
+  --mr-danger: #ae4340;
+  --mr-danger-bg: #f5e2dc;
+  --mr-info: #526b80;
+  --mr-info-bg: #e4e9ed;
+}
+
+[data-palette="editions"][data-theme="dark"] {
+  color-scheme: dark;
+  --mr-bg: #11120f;
+  --mr-surface: #191a16;
+  --mr-surface-subtle: #22231d;
+  --mr-surface-muted: #292a23;
+  --mr-ink: #f2f0e8;
+  --mr-ink-muted: #a5a69b;
+  --mr-accent: #e5ac82;
+  --mr-accent-hover: #edb78b;
+  --mr-accent-fg: #241b15;
+  --mr-accent-ink: #e5ac82;
+  --mr-accent-subtle: rgba(229, 172, 130, 0.14);
+  --mr-sidebar-active-bg: rgba(229, 172, 130, 0.16);
+  --mr-sidebar-active-fg: #e5ac82;
+  --mr-border: rgba(242, 240, 232, 0.13);
+  --mr-border-strong: rgba(242, 240, 232, 0.24);
+  --mr-success: #9ecbbb;
+  --mr-success-bg: #1c3028;
+  --mr-warning: #e5c28c;
+  --mr-warning-bg: #352c1c;
+  --mr-danger: #edaaa1;
+  --mr-danger-bg: #382421;
+  --mr-info: #a6bfd0;
+  --mr-info-bg: #212e37;
+}
+
+[data-palette="classic"] {
+  color-scheme: light;
+  --mr-bg: #fbfbf8;
+  --mr-surface: #ffffff;
+  --mr-surface-subtle: #f7f7f2;
+  --mr-surface-muted: #eeeee8;
+  --mr-ink: #040d10;
+  --mr-ink-muted: #575f5f;
+  --mr-accent: #d8ff00;
+  --mr-accent-hover: #e3ff4d;
+  --mr-accent-fg: #040d10;
+  --mr-accent-ink: #4d5c00;
+  --mr-accent-subtle: rgba(216, 255, 0, 0.2);
+  --mr-sidebar-active-bg: #040d10;
+  --mr-sidebar-active-fg: #f1f7f7;
+  --mr-border: rgba(4, 13, 16, 0.11);
+  --mr-border-strong: rgba(4, 13, 16, 0.24);
+  --mr-success: #087a4f;
+  --mr-success-bg: #e8f7f0;
+  --mr-warning: #a05600;
+  --mr-warning-bg: #fff3df;
+  --mr-danger: #bf3636;
+  --mr-danger-bg: #ffeded;
+  --mr-info: #2869d8;
+  --mr-info-bg: #edf4ff;
+}
+
+[data-palette="classic"][data-theme="dark"] {
+  color-scheme: dark;
+  --mr-bg: #040d10;
+  --mr-surface: #0d191c;
+  --mr-surface-subtle: #142327;
+  --mr-surface-muted: #1e2c2f;
+  --mr-ink: #f1f7f7;
+  --mr-ink-muted: #9ca39f;
+  --mr-accent: #d8ff00;
+  --mr-accent-hover: #e3ff4d;
+  --mr-accent-fg: #040d10;
+  --mr-accent-ink: #d8ff00;
+  --mr-accent-subtle: rgba(216, 255, 0, 0.14);
+  --mr-sidebar-active-bg: rgba(216, 255, 0, 0.16);
+  --mr-sidebar-active-fg: #d8ff00;
+  --mr-border: rgba(241, 247, 247, 0.12);
+  --mr-border-strong: rgba(241, 247, 247, 0.24);
+  --mr-success: #5ce0a8;
+  --mr-success-bg: #0c2b1f;
+  --mr-warning: #f4be6a;
+  --mr-warning-bg: #2f2310;
+  --mr-danger: #f58a8a;
+  --mr-danger-bg: #331818;
+  --mr-info: #8bb8ff;
+  --mr-info-bg: #12233b;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+  background-color: var(--mr-bg);
+  color: var(--mr-ink);
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.font-mono-code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Subtle editorial scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--mr-border-strong);
+  border-radius: 9999px;
+}
