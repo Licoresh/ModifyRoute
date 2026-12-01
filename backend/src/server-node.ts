@@ -1,10 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
 import { serve } from "@hono/node-server";
 import { createModifyRouteApp } from "./app.js";
-
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 function resolveFrontendDist(): string | undefined {
   const candidates = [
